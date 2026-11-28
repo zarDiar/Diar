@@ -102,10 +102,10 @@ class _AdsSectionState extends State<AdsSection> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return Container(
 
 
-        body: Column(
+        child: Column(
             children: [
             Container(
 
@@ -129,27 +129,33 @@ class _AdsSectionState extends State<AdsSection> {
               child: Column(
                 children: [
               Expanded(
-              child: PageView.builder(
-              controller: pc,
-                itemCount: ads.length,
-                onPageChanged: (index) {
-                  setState(() {
-                    adIndex = index;
-                  });
-                  final ad = ads[index];
-                  if (ad['media_type'] == 'video') {
-                    initVideo(ad['media_url']);
-                  }
-                  else {
-                    _videoController?.pause();
-                  }
-                  starAdTimer();
-                },
-                itemBuilder: (context, index) {
-                  return buildAdCard(ads[index]);
-                },
+                child:ads.isEmpty?
+                const Center(
+                child:Text('الإعلانات'))
+                : PageView.builder(
+                  controller: pc,
+                    itemCount: ads.length,
+                    onPageChanged: (index) {
+                      setState(() {
+                        adIndex = index;
+                      });
+                      final ad = ads[index];
+                      if (ad['media_type'] == 'video') {
+                        initVideo(ad['media_url']);
+                      }
+                      else {
+                        _videoController?.pause();
+                      }
+                      starAdTimer();
+                    },
+                    itemBuilder: (context, index) {
+                      return buildAdCard(ads[index]);
+                    },
+                  ),
+
               ),
-            ),
+
+
             if(ads.isNotEmpty)
         Padding(padding:const EdgeInsets.symmetric(vertical:8),
     child: Row(mainAxisAlignment: MainAxisAlignment.center,

@@ -57,6 +57,8 @@ class _HomeState extends State<Home> {
         child: Column(
           children: [
             const AdsSection(),
+            const SizedBox(width: 20,
+            height: 20,),
 
             Container(
               height: 60,
@@ -84,13 +86,14 @@ class _HomeState extends State<Home> {
               ),
 
             ),
-            SizedBox(height: 20),
+            const SizedBox(width:20,
+              height: 30,),
             Center(
               child: FractionallySizedBox(
                 widthFactor: 0.90,
                 child: Container(
                   width: 350,
-                  height: 270,
+                  height:300,
                   padding: const EdgeInsets.all(15),
                   decoration: BoxDecoration(
                     color: Color(0xFFF3E8E8),
@@ -105,7 +108,7 @@ class _HomeState extends State<Home> {
                   ),
                   child: Column(
                     children: [
-                      const SizedBox(width: 10, height: 10,),
+                      const SizedBox(width: 20, height: 20,),
                       Row(
                         children: categories.map((item) {
                           return Expanded(
