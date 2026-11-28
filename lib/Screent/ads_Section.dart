@@ -11,74 +11,92 @@ class AdsSection extends StatefulWidget {
 
 class _AdsSectionState extends State<AdsSection> {
   VideoPlayerController?_videoController;
-  List<Map<String,dynamic>>ads=[];
-  final PageController pc=PageController();
-  int adIndex=0;
+  List<Map<String, dynamic>>ads = [];
+  final PageController pc = PageController();
+  int adIndex = 0;
   Timer?adTimer;
 
   @override
   void initState() {
     super.initState();
-    startAdTimer();
-
+    starAdTimer();
   }
-  void updateAds(List<Map<String,dynamic>>newAds){
-    if(!mounted) return;
+
+  //تحديث قائمه الاعلانات
+  void updateAds(List<Map<String, dynamic>>newAds) {
+    if (!mounted) return;
     setState(() {
-      ads=newAds;
-      adIndex=0;
+      ads = newAds;
+      adIndex = 0;
     });
-    if(pc.hasClients&&ads.isNotEmpty){
+    if (pc.hasClients && ads.isNotEmpty) {
       pc.jumpToPage(0);
     }
   }
+
   //دالة عرض الاعلانات
-  Widget buildAdCard(Map<String,dynamic>ad){
-    if(ad['media_type']=='image'){
+  Widget buildAdCard(Map<String, dynamic>ad) {
+    if (ad['media_type'] == 'image') {
       return Image.network(ad['media_url'],
-      width: double.infinity,
-      height: 180,
-      fit:BoxFit.cover,);
+        width: double.infinity,
+        height: 180,
+        fit: BoxFit.cover,);
     }
-    if(ad['media_type']=='video'){
-      if(_videoController!=null&&_videoController!.value.isInitialized){
+    if (ad['media_type'] == 'video') {
+      if (_videoController != null && _videoController!.value.isInitialized) {
         return AspectRatio(aspectRatio: _videoController!.value.aspectRatio,
-        child: VideoPlayer(_videoController!),);
+          child: VideoPlayer(_videoController!),);
       }
       return const Center(
         child: CircularProgressIndicator(),
       );
     }
-   return const Center(
-     child: Text('نوع الإعلان غير مدعوم'),
-   ) ;
+    return const Center(
+      child: Text('نوع الإعلان غير مدعوم'),
+    );
   }
+
   //دالة تشغيل الفيديوة
-  Future<void>initVideo(String videoUrl)async{
+  Future<void> initVideo(String videoUrl) async {
     await _videoController?.dispose();
-    final controllr=VideoPlayerController.networkUrl(
+    final controllr = VideoPlayerController.networkUrl(
         Uri.parse(videoUrl));
-    _videoController=controllr;
-    try{
+    _videoController = controllr;
+    try {
       await controllr.initialize();
-      if(!mounted) return;
+      if (!mounted) return;
       await controllr.setLooping(true);
       await controllr.play();
       setState(() {});
     }
-    catch(e){
+    catch (e) {
       debugPrint('Video error: $e');
-
     }
   }
-  void starAdTimer(){
+
+  //تحديد مده الاعلانات
+  void starAdTimer() {
     adTimer?.cancel();
-   if ()
+    if (ads.length <= 1)
+      return;
+   const durationSeconds =  5;
+    adTimer = Timer(Duration(seconds: durationSeconds), () {
+      if (!mounted || !pc.hasClients || ads.isEmpty) return;
+      final nextIndex = (adIndex + 1) % ads.length;
+      pc.animateToPage(nextIndex, duration:
+      const Duration (microseconds: 500),
+        curve: Curves.easeInOut,
+      );
+    },
+    );
   }
 
   @override
   void dispose() {
-
+    super.dispose();
+    adTimer?.cancel();
+    pc.dispose();
+    _videoController?.dispose();
     super.dispose();
   }
 
@@ -87,30 +105,72 @@ class _AdsSectionState extends State<AdsSection> {
     return Scaffold(
 
 
-      body: Column(
-        children: [
-          Container(
+        body: Column(
+            children: [
+            Container(
 
-           height: 180,
+            height: 180,
             margin: const EdgeInsets.all(12),
             decoration: BoxDecoration(color: Colors.white,
-            borderRadius: BorderRadiusGeometry.circular(15),
-            border: Border.all(
-             color:Colors.grey.shade200,
-              width: 1,
-            ),
+              borderRadius: BorderRadiusGeometry.circular(15),
+              border: Border.all(
+                color: Colors.grey.shade200,
+                width: 1,
+              ),
               boxShadow: [
                 BoxShadow(color: Colors.black12.withValues(alpha: 0.10),
-                blurRadius: 12,
-                spreadRadius: 1,
-                offset: const Offset(0, 4))
+                    blurRadius: 12,
+                    spreadRadius: 1,
+                    offset: const Offset(0, 4))
               ],
 
-            ),),
+            ),
+            child: ClipRRect(borderRadius: BorderRadiusGeometry.circular(15),
+              child: Column(
+                children: [
+              Expanded(
+              child: PageView.builder(
+              controller: pc,
+                itemCount: ads.length,
+                onPageChanged: (index) {
+                  setState(() {
+                    adIndex = index;
+                  });
+                  final ad = ads[index];
+                  if (ad['media_type'] == 'video') {
+                    initVideo(ad['media_url']);
+                  }
+                  else {
+                    _videoController?.pause();
+                  }
+                  starAdTimer();
+                },
+                itemBuilder: (context, index) {
+                  return buildAdCard(ads[index]);
+                },
+              ),
+            ),
+            if(ads.isNotEmpty)
+        Padding(padding:const EdgeInsets.symmetric(vertical:8),
+    child: Row(mainAxisAlignment: MainAxisAlignment.center,
+    children:
+    List.generate(ads.length,(index)=>Container(
+    margin:const EdgeInsets.symmetric(horizontal: 3,) ,
+    width: adIndex == index ?18:7,
+    height: 7,
+    decoration: BoxDecoration(
+    color: adIndex==index ?Color(0xFF4A001B):Colors.grey,
+    borderRadius:BorderRadius.circular(10),
+    ),
+    ),),),
+        ),
 
-        ],
+    ],
+    ),),),
 
-      ),
+    ],
+
+    ),
     );
   }
 }

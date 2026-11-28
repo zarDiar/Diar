@@ -461,20 +461,34 @@ class _SignupsearchState extends State<Signupsearch> {
                             child: Row(
                               mainAxisAlignment:MainAxisAlignment.center ,
                               children: [
-                                FaIcon(
-                                  FontAwesomeIcons.google,
-                                  size:23;
-                                )
+                               Image.asset('assets/google.jpg',width: 24,height: 24,),
+                                  const SizedBox(width:12 ,),
+
+                                  const Text('المتابعة بأستخدام''Google',
+                                  style: TextStyle(
+                                    color: Colors.black87,
+                                    fontSize: 20,
+                                    fontFamily: 'Cairo',
+                                  ),
+                                  ),
+
+
 
                               ],
                             ),
                         style: OutlinedButton.styleFrom(
+
+
+                          minimumSize: const Size(double.infinity,50),
+
                           side: BorderSide(
-                            color: Colors.grey,
+
+                            color: Color(0xFFDDDDDD),
                           ),
                          shape: RoundedRectangleBorder(
                            borderRadius: BorderRadiusGeometry.circular(10),
-                         ) 
+
+                         )
                         ),),
                       )
                     ],

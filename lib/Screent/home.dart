@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'ads_Section.dart';
 
 class Home extends StatefulWidget {
   const Home({super.key});
@@ -19,141 +20,6 @@ class _HomeState extends State<Home> {
   String? selectedCategory;
   String? selectedPurpose;
   int currentIndex = 0;
-  final PageController pc = PageController();
-
-  int adIndex = 0;
-
-  Timer? adTimer;
-
-  // إضافة: جلب الإعلانات من Supabase
-  Future<void> loadAds() async {
-    try {
-      final data = await Supabase.instance.client
-          .from('advertisements')
-          .select()
-          .eq('is_active', true)
-          .order('created_at', ascending: false);
-
-      final now = DateTime.now();
-
-      final activeAds = data
-          .where((ad) {
-        final start = ad['start_date'] == null
-            ? null
-            : DateTime.tryParse(ad['start_date'].toString());
-
-        final end = ad['end_date'] == null
-            ? null
-            : DateTime.tryParse(ad['end_date'].toString());
-
-        return (start == null || !start.isAfter(now)) &&
-            (end == null || !end.isBefore(now));
-      })
-          .map<Map<String, dynamic>>((ad) {
-        final imageUrl = ad['image_url']?.toString() ?? '';
-
-        return {...ad, 'media_type': 'image', 'media_url': imageUrl};
-      })
-          .where((ad) {
-        return (ad['media_url'] as String).isNotEmpty;
-      })
-          .toList();
-
-      if (!mounted) return;
-
-      setState(() {
-        ads = activeAds;
-        adIndex = 0;
-      });
-
-      if (pc.hasClients && ads.isNotEmpty) {
-        pc.jumpToPage(0);
-      }
-    } catch (e) {
-      debugPrint('Error loading ads: $e');
-    }
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    startAdTimer();
-    loadAds(); // إضافة: تحميل الإعلانات
-  }
-
-  // تهيئة الفيديو وتشغيله
-  Future initializeAdvideo(String videoUrl) async {
-    await _videoController?.dispose();
-
-    _videoController = VideoPlayerController.networkUrl(Uri.parse(videoUrl));
-
-    if (mounted) {
-      setState(() {});
-    }
-
-    try {
-      await _videoController!.initialize();
-
-      if (!mounted) return;
-
-      await _videoController!.setLooping(true);
-      await _videoController!.play();
-
-      setState(() {});
-    } catch (e) {
-      debugPrint('Video error: $e');
-    }
-  }
-
-  // التقليب التلقائي
-  void startAdTimer() {
-    adTimer?.cancel();
-
-    adTimer = Timer.periodic(const Duration(seconds: 5), (timer) {
-      if (!mounted || ads.length <= 1) return;
-
-      int nextIndex = (adIndex + 1) % ads.length;
-
-      pc.animateToPage(
-        nextIndex,
-        duration: const Duration(milliseconds: 500),
-        curve: Curves.easeInOut,
-      );
-    });
-  }
-
-  // تنظيف المتحكمات
-  @override
-  void dispose() {
-    adTimer?.cancel();
-    pc.dispose();
-    _videoController?.dispose();
-
-    super.dispose();
-  }
-
-  // بطاقة الإعلان
-  Widget buildAdCard(Map<String, dynamic> ad) {
-    return Container(
-      width: double.infinity,
-      height: 180,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(15)),
-      child: ad['media_type'] == 'image'
-          ? Image.network(ad['media_url'], fit: BoxFit.cover)
-          : (_videoController != null && _videoController!.value.isInitialized)
-          ? FittedBox(
-        fit: BoxFit.cover,
-        child: SizedBox(
-          width: _videoController!.value.size.width,
-          height: _videoController!.value.size.height,
-          child: VideoPlayer(_videoController!),
-        ),
-      )
-          : const Center(child: CircularProgressIndicator()),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -190,58 +56,8 @@ class _HomeState extends State<Home> {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            // سلايدر الإعلانات
-            Column(
-              children: [
-                SizedBox(
-                  height: 180,
-                  child: PageView.builder(
-                    controller: pc,
-                    itemCount: ads.length,
+            const AdsSection(),
 
-                    onPageChanged: (index) {
-                      final ad = ads[index];
-
-                      setState(() {
-                        adIndex = index;
-                      });
-
-                      if (ad['media_type'] == 'video') {
-                        initializeAdvideo(ad['media_url']);
-                      } else {
-                        _videoController?.pause();
-                      }
-                    },
-
-                    itemBuilder: (context, index) {
-                      return buildAdCard(ads[index]);
-                    },
-                  ),
-                ),
-
-                // مؤشر الإعلانات
-                if (ads.isNotEmpty)
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(
-                      ads.length,
-                          (index) =>
-                          Container(
-                            margin: const EdgeInsets.symmetric(horizontal: 3),
-                            width: adIndex == index ? 18 : 7,
-                            height: 7,
-                            decoration: BoxDecoration(
-                              color: adIndex == index
-                                  ? const Color(0xFF4A001B)
-                                  : Colors.grey,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                          ),
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height:30,),
             Container(
               height: 60,
               margin: const EdgeInsets.symmetric(

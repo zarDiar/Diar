@@ -21,7 +21,7 @@ class _WelcomeState extends State<Welcome> {
         child: Column(
           children: [
             SizedBox(height: 50,),
-            Image.asset('assets/images/file_0000000032b0821192d454308044acc9.png'),
+            Image.asset('assets/file_0000000032b0821192d454308044acc9.png'),
             const SizedBox(height: 15,),
             Padding(
               padding: const EdgeInsets.all(8.0),

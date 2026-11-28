@@ -77,7 +77,7 @@ class _TypetallState extends State<Typetall> {
                 ),
 
                 child: Image.asset(
-                  'assets/images/تسجيل الدخول.png',
+                  'assets/تسجيل الدخول.png',
                   fit: BoxFit.cover,
                 ),
               ),
