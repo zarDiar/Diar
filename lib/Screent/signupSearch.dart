@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:diar/Screent/welcome.dart';
 import 'home.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:flutter/foundation.dart';
 
 class Signupsearch extends StatefulWidget {
   const Signupsearch({super.key});
@@ -20,48 +21,60 @@ class _SignupsearchState extends State<Signupsearch> {
   bool isConfirmPasswordHidden = true;
 
   // إضافات الربط مع Supabase
+  final supabase = Supabase.instance.client;
   final TextEditingController usernameController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
-  final supabase = Supabase.instance.client;
   bool isLoading = false;
 
-  Future<void> signUp() async {
+  void signInWithGoogle() async {
+    try {
+      await supabase.auth.signInWithOAuth(
+        OAuthProvider.google,
+        redirectTo: kIsWeb
+            ? 'http://localhost:3000/'
+            : 'com.diar.app://login-callback/',
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('فشل تسجيل الدخول: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
+  void signUp() async {
     final username = usernameController.text.trim();
     final email = emailController.text.trim();
 
     if (username.isEmpty || email.isEmpty || phoneNumber.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('يرجى تعبئة جميع الحقول'),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('يرجى تعبئة جميع الحقول')));
       return;
     }
 
     if (password.isEmpty || confirmPassword.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('يرجى إدخال كلمة المرور'),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('يرجى إدخال كلمة المرور')));
       return;
     }
 
     if (password.length < 8) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('كلمة المرور قصيرة'),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('كلمة المرور قصيرة')));
       return;
     }
 
     if (password != confirmPassword) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('كلمة المرور غير متطابقة'),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('كلمة المرور غير متطابقة')));
       return;
     }
 
@@ -85,9 +98,7 @@ class _SignupsearchState extends State<Signupsearch> {
       if (response.user != null) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text(
-              'تم إنشاء الحساب بنجاح',
-            ),
+            content: Text('تم إنشاء الحساب بنجاح'),
             backgroundColor: Colors.green,
           ),
         );
@@ -95,15 +106,11 @@ class _SignupsearchState extends State<Signupsearch> {
         // العودة إلى الصفحة الرئيسيه)
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(
-            builder: (context) => const Home(),
-          ),
+          MaterialPageRoute(builder: (context) => const Home()),
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('تعذر إنشاء الحساب، حاول مرة أخرى'),
-          ),
+          const SnackBar(content: Text('تعذر إنشاء الحساب، حاول مرة أخرى')),
         );
       }
     } on AuthException catch (e) {
@@ -119,10 +126,7 @@ class _SignupsearchState extends State<Signupsearch> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('حدث خطأ: $e'),
-          backgroundColor: Colors.red,
-        ),
+        SnackBar(content: Text('حدث خطأ: $e'), backgroundColor: Colors.red),
       );
     } finally {
       if (mounted) {
@@ -144,12 +148,10 @@ class _SignupsearchState extends State<Signupsearch> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-
       appBar: AppBar(
         backgroundColor: const Color(0xFF26000B),
         automaticallyImplyLeading: false,
         toolbarHeight: 75,
-
         title: Row(
           textDirection: TextDirection.rtl,
           children: [
@@ -170,10 +172,7 @@ class _SignupsearchState extends State<Signupsearch> {
               onPressed: () {
                 Navigator.pop(context);
               },
-              icon: const Icon(
-                Icons.arrow_back,
-                color: Colors.white,
-              ),
+              icon: const Icon(Icons.arrow_back, color: Colors.white),
             ),
           ],
         ),
@@ -205,9 +204,7 @@ class _SignupsearchState extends State<Signupsearch> {
                         controller: usernameController,
                         decoration: InputDecoration(
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.all(
-                              Radius.circular(10),
-                            ),
+                            borderRadius: BorderRadius.all(Radius.circular(10)),
                           ),
                           labelText: "أسم المستخدم",
                           labelStyle: TextStyle(
@@ -292,9 +289,7 @@ class _SignupsearchState extends State<Signupsearch> {
                         controller: emailController,
                         decoration: InputDecoration(
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.all(
-                              Radius.circular(10),
-                            ),
+                            borderRadius: BorderRadius.all(Radius.circular(10)),
                           ),
                           labelText: "البريد الإلكتروني",
                           labelStyle: TextStyle(
@@ -403,7 +398,7 @@ class _SignupsearchState extends State<Signupsearch> {
                               onPressed: () {
                                 setState(() {
                                   isConfirmPasswordHidden =
-                                  !isConfirmPasswordHidden;
+                                      !isConfirmPasswordHidden;
                                 });
                               },
                             ),
@@ -432,65 +427,66 @@ class _SignupsearchState extends State<Signupsearch> {
 
                           child: isLoading
                               ? const CircularProgressIndicator(
-                            color: Colors.white,
-                          )
+                                  color: Colors.white,
+                                )
                               : Text(
-                            'إنشاء الحساب',
-                            style: TextStyle(
-                              fontFamily: 'Cairo',
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
+                                  'إنشاء الحساب',
+                                  style: TextStyle(
+                                    fontFamily: 'Cairo',
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      Row(
+                        children: [
+                          Expanded(child: Divider()),
+                          Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 12),
+                            child: Text('or'),
+                          ),
+                          Expanded(child: Divider()),
+                        ],
+                      ),
+                      const SizedBox(height: 20),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 52,
+                        child: OutlinedButton(
+                          onPressed: isLoading ? null : signInWithGoogle,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Image.asset(
+                                'assets/google.jpg',
+                                width: 24,
+                                height: 24,
+                              ),
+                              const SizedBox(width: 12),
+
+                              const Text(
+                                'المتابعة بأستخدام'
+                                'Google',
+                                style: TextStyle(
+                                  color: Colors.black87,
+                                  fontSize: 20,
+                                  fontFamily: 'Cairo',
+                                ),
+                              ),
+                            ],
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(double.infinity, 50),
+
+                            side: BorderSide(color: Color(0xFFDDDDDD)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadiusGeometry.circular(10),
                             ),
                           ),
                         ),
                       ),
-                      const SizedBox(height: 20,),
-                      Row(
-                        children: [
-                          Expanded(child:Divider()),
-                          Padding(padding: EdgeInsets.symmetric(horizontal: 12),
-                          child: Text('or'),),
-                          Expanded(child: Divider()),
-                        ],
-                      ),
-                      const SizedBox(height: 20,),
-                      SizedBox(
-                        width: double.infinity,
-                        height: 52,
-                        child: OutlinedButton(onPressed: (){},
-                            child: Row(
-                              mainAxisAlignment:MainAxisAlignment.center ,
-                              children: [
-                               Image.asset('assets/google.jpg',width: 24,height: 24,),
-                                  const SizedBox(width:12 ,),
-
-                                  const Text('المتابعة بأستخدام''Google',
-                                  style: TextStyle(
-                                    color: Colors.black87,
-                                    fontSize: 20,
-                                    fontFamily: 'Cairo',
-                                  ),
-                                  ),
-
-
-
-                              ],
-                            ),
-                        style: OutlinedButton.styleFrom(
-
-
-                          minimumSize: const Size(double.infinity,50),
-
-                          side: BorderSide(
-
-                            color: Color(0xFFDDDDDD),
-                          ),
-                         shape: RoundedRectangleBorder(
-                           borderRadius: BorderRadiusGeometry.circular(10),
-
-                         )
-                        ),),
-                      )
                     ],
                   ),
                 ),

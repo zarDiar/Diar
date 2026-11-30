@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:diar/Screent/typetall.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:diar/Screent/home.dart';
+import 'package:flutter/foundation.dart';
 
 class Sigin extends StatefulWidget {
   const Sigin({super.key});

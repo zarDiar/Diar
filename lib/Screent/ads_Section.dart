@@ -104,7 +104,6 @@ class _AdsSectionState extends State<AdsSection> {
   Widget build(BuildContext context) {
     return Container(
 
-
         child: Column(
             children: [
             Container(
