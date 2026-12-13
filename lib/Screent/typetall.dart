@@ -10,7 +10,6 @@ class Typetall extends StatefulWidget {
 }
 
 class _TypetallState extends State<Typetall> {
-
   String? selectedType;
 
   @override
@@ -43,10 +42,7 @@ class _TypetallState extends State<Typetall> {
               onPressed: () {
                 Navigator.pop(context);
               },
-              icon: const Icon(
-                Icons.arrow_back,
-                color: Colors.white,
-              ),
+              icon: const Icon(Icons.arrow_back, color: Colors.white),
             ),
           ],
         ),
@@ -59,9 +55,7 @@ class _TypetallState extends State<Typetall> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-
               const SizedBox(height: 5),
-
 
               Container(
                 decoration: BoxDecoration(
@@ -82,18 +76,13 @@ class _TypetallState extends State<Typetall> {
                 ),
               ),
 
-              const SizedBox(
-                width: 20,
-                height: 20,
-              ),
-
+              const SizedBox(width: 20, height: 20),
 
               Container(
                 width: 300,
                 height: 100,
 
                 decoration: BoxDecoration(
-
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(10),
                   boxShadow: [
@@ -104,7 +93,6 @@ class _TypetallState extends State<Typetall> {
                       offset: const Offset(0, 8),
                     ),
                   ],
-
                 ),
 
                 alignment: Alignment.center,
@@ -155,7 +143,6 @@ class _TypetallState extends State<Typetall> {
 
                   child: Row(
                     children: [
-
                       const Icon(
                         Icons.home_work_outlined,
                         color: Colors.black,
@@ -168,13 +155,8 @@ class _TypetallState extends State<Typetall> {
                         'مالك عقار',
                         textAlign: TextAlign.right,
 
-                        style: TextStyle(
-                          fontSize: 17,
-                          color: Colors.black,
-
-                        ),
+                        style: TextStyle(fontSize: 17, color: Colors.black),
                       ),
-
 
                       const SizedBox(width: 22),
 
@@ -220,29 +202,18 @@ class _TypetallState extends State<Typetall> {
                           : Colors.grey.shade400,
                       width: 1.5,
                     ),
-                  ), 
+                  ),
 
                   child: Row(
                     children: [
-
-                      const Icon(
-                        Icons.search,
-                        color: Colors.black,
-                        size: 30,
-                      ),
+                      const Icon(Icons.search, color: Colors.black, size: 30),
                       const Spacer(),
-
-
 
                       const Text(
                         'باحث عن عقار',
                         textAlign: TextAlign.right,
-                        style: TextStyle(
-                          fontSize: 17,
-                          color: Colors.black,
-                        ),
+                        style: TextStyle(fontSize: 17, color: Colors.black),
                       ),
-
 
                       const SizedBox(width: 22),
 
@@ -260,11 +231,10 @@ class _TypetallState extends State<Typetall> {
                 ),
               ),
 
-              const SizedBox(height:25),
+              const SizedBox(height: 25),
 
               // زر التالي
               Container(
-
                 child: SizedBox(
                   width: 240,
                   height: 55,
@@ -273,13 +243,21 @@ class _TypetallState extends State<Typetall> {
                     onPressed: selectedType == null
                         ? null
                         : () {
-
                       if (selectedType == 'owner') {
-                        Navigator.push(context, MaterialPageRoute(builder: (context)=>Signup(),));
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => Signup(),
+                          ),
+                        );
                       } else {
-                        Navigator.push(context, MaterialPageRoute(builder:(context)=>Signupsearch(),));
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => Signupsearch(),
+                          ),
+                        );
                       }
-
                     },
 
                     style: ElevatedButton.styleFrom(
@@ -302,7 +280,6 @@ class _TypetallState extends State<Typetall> {
                   ),
                 ),
               ),
-
             ],
           ),
         ),
@@ -310,4 +287,3 @@ class _TypetallState extends State<Typetall> {
     );
   }
 }
-

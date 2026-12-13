@@ -1,8 +1,8 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'ads_Section.dart';
+import 'package:diar/profil//EditProfileScreen.dart';
+import 'package:diar/homefiles/notifcations.dart';
 
 class Home extends StatefulWidget {
   const Home({super.key});
@@ -20,17 +20,25 @@ class _HomeState extends State<Home> {
   String? selectedCategory;
   String? selectedPurpose;
   int currentIndex = 0;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF4A001B),
+        backgroundColor: const Color(0xFF26000B),
         elevation: 0,
         automaticallyImplyLeading: false,
         toolbarHeight: 75,
         leading: IconButton(
-          onPressed: () {},
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const EditProfileScreen(),
+              ),
+            );
+          },
           icon: const Icon(
             Icons.account_circle_outlined,
             color: Colors.white,
@@ -39,7 +47,12 @@ class _HomeState extends State<Home> {
         ),
         actions: [
           IconButton(
-            onPressed: () {},
+            onPressed: () {
+              Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (context) => const Notifcations(),),);
+            },
             icon: const Icon(
               Icons.notifications_none,
               color: Colors.white,
@@ -57,43 +70,34 @@ class _HomeState extends State<Home> {
         child: Column(
           children: [
             const AdsSection(),
-            const SizedBox(width: 20,
-            height: 20,),
+            const SizedBox(width: 20, height: 20),
 
             Container(
               height: 60,
-              margin: const EdgeInsets.symmetric(
-                  horizontal: 20
-              ),
+              margin: const EdgeInsets.symmetric(horizontal: 20),
               padding: const EdgeInsets.symmetric(horizontal: 15),
               decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(30),
-                  border: Border.all(
-                    color: Colors.grey.shade300,
-                  )
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(30),
+                border: Border.all(color: Colors.grey.shade300),
               ),
               child: TextField(
-                  textDirection: TextDirection.rtl,
-                  textAlign: TextAlign.right,
-                  decoration: InputDecoration(
-                    hintText: 'بحث متقدم',
-                    prefixIcon: Icon(Icons.search),
-                    border: InputBorder.none,
-
-                  )
-
+                textDirection: TextDirection.rtl,
+                textAlign: TextAlign.right,
+                decoration: InputDecoration(
+                  hintText: 'بحث متقدم',
+                  prefixIcon: Icon(Icons.search),
+                  border: InputBorder.none,
+                ),
               ),
-
             ),
-            const SizedBox(width:20,
-              height: 30,),
+            const SizedBox(width: 20, height: 20),
             Center(
               child: FractionallySizedBox(
                 widthFactor: 0.90,
                 child: Container(
                   width: 350,
-                  height:300,
+                  height: 280,
                   padding: const EdgeInsets.all(15),
                   decoration: BoxDecoration(
                     color: Color(0xFFF3E8E8),
@@ -108,7 +112,7 @@ class _HomeState extends State<Home> {
                   ),
                   child: Column(
                     children: [
-                      const SizedBox(width: 20, height: 20,),
+                      const SizedBox(width: 20, height: 20),
                       Row(
                         children: categories.map((item) {
                           return Expanded(
@@ -121,7 +125,8 @@ class _HomeState extends State<Home> {
                                 showCheckmark: false,
                                 label: SizedBox(
                                   width: double.infinity,
-                                  child: Text(item,
+                                  child: Text(
+                                    item,
                                     textAlign: TextAlign.center,
                                     maxLines: 1,
                                     softWrap: false,
@@ -131,7 +136,6 @@ class _HomeState extends State<Home> {
                                     ),
                                   ),
                                 ),
-
 
                                 selected: selectedCategory == item,
 
@@ -167,7 +171,7 @@ class _HomeState extends State<Home> {
                           );
                         }).toList(),
                       ),
-                      const SizedBox(width: 20, height: 20,),
+                      const SizedBox(width: 20, height: 20),
                       Row(
                         children: purposes.map((item) {
                           return Expanded(
@@ -180,7 +184,8 @@ class _HomeState extends State<Home> {
                                 showCheckmark: false,
                                 label: SizedBox(
                                   width: double.infinity,
-                                  child: Text(item,
+                                  child: Text(
+                                    item,
                                     textAlign: TextAlign.center,
                                     maxLines: 1,
                                     softWrap: false,
@@ -190,7 +195,6 @@ class _HomeState extends State<Home> {
                                     ),
                                   ),
                                 ),
-
 
                                 selected: selectedPurpose == item,
 
@@ -226,29 +230,27 @@ class _HomeState extends State<Home> {
                           );
                         }).toList(),
                       ),
-                      const SizedBox(height: 30,),
+                      const SizedBox(height: 30),
                       SizedBox(
                         width: 220,
                         height: 55,
 
-                        child: ElevatedButton(onPressed: () {
-                          if (selectedCategory == null ||
-                              selectedPurpose == null) {
-
-                          }
-                        },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF4A001B),
-                              foregroundColor: Colors.white,
-                              elevation: 3,
-
-                            ),
-                            child: const Text('بحث',
-                              style: TextStyle(fontSize: 30, fontFamily: 'ca'),)
-
+                        child: ElevatedButton(
+                          onPressed: () {
+                            if (selectedCategory == null ||
+                                selectedPurpose == null) {}
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF4A001B),
+                            foregroundColor: Colors.white,
+                            elevation: 3,
+                          ),
+                          child: const Text(
+                            'بحث',
+                            style: TextStyle(fontSize: 30, fontFamily: 'ca'),
+                          ),
                         ),
-                      )
-
+                      ),
                     ],
                   ),
                 ),
@@ -260,31 +262,32 @@ class _HomeState extends State<Home> {
       bottomNavigationBar: Directionality(
         textDirection: TextDirection.rtl,
         child: BottomNavigationBar(
-
           items: const [
             BottomNavigationBarItem(
               icon: Icon(Icons.home_outlined),
-              activeIcon: Icon(Icons.home), label: 'الرئيسية',),
+              activeIcon: Icon(Icons.home),
+              label: 'الرئيسية',
+            ),
             BottomNavigationBarItem(
-                icon: Icon(Icons.map_outlined),
-            activeIcon:
-            Icon(Icons.map),
-            label: 'الخريطة'),
+              icon: Icon(Icons.map_outlined),
+              activeIcon: Icon(Icons.map),
+              label: 'الخريطة',
+            ),
             BottomNavigationBarItem(
-                icon: Icon(Icons.groups_2_outlined),
-                activeIcon:
-                Icon(Icons.groups),
-                label: 'خدمات مساندة'),
+              icon: Icon(Icons.groups_2_outlined),
+              activeIcon: Icon(Icons.groups),
+              label: 'خدمات مساندة',
+            ),
             BottomNavigationBarItem(
-                icon: Icon(Icons.favorite_border),
-                activeIcon:
-                Icon(Icons.favorite),
-                label: 'المفضلة'),
+              icon: Icon(Icons.favorite_border),
+              activeIcon: Icon(Icons.favorite),
+              label: 'المفضلة',
+            ),
             BottomNavigationBarItem(
-                icon: Icon(Icons.chat_bubble_outline),
-                activeIcon:
-                Icon(Icons.chat),
-                label: 'الخريطة')
+              icon: Icon(Icons.chat),
+              activeIcon: Icon(Icons.chat),
+              label: 'الدردشة',
+            ),
           ],
           currentIndex: 0,
           onTap: (index) {
@@ -310,8 +313,6 @@ class _HomeState extends State<Home> {
           ),
         ),
       ),
-
-
     );
   }
 }
